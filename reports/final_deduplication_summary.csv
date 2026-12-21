@@ -1,0 +1,6 @@
+metric,value
+Rows before deduplication,339116
+Exact duplicate rows removed,1022
+Rows after deduplication,338094
+Rows with duplicated order IDs,3094
+Unique duplicated order IDs,1547

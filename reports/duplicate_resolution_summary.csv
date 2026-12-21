@@ -1,0 +1,5 @@
+metric,value
+Rows before resolution,338094
+Duplicate order records removed,1547
+Unique orders after resolution,336547
+Remaining duplicate order IDs,0
