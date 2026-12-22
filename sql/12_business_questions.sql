@@ -65,7 +65,8 @@ SELECT
 FROM customer_orders;
 
 
--- Q5. Which stores have the highest delivered order volume?
+
+-- Q5. Which stores generate the highest delivered GMV?
 SELECT
     o.store_id,
     s.city,
@@ -79,8 +80,9 @@ LEFT JOIN stores s
 WHERE o.status = 'DELIVERED'
   AND o.is_test = 0
 GROUP BY o.store_id, s.city, s.night_enabled
-ORDER BY delivered_orders DESC
+ORDER BY total_gmv DESC
 LIMIT 10;
+
 
 
 -- Q6. Which cities have the highest late-delivery percentage?
