@@ -1,8 +1,11 @@
 from pathlib import Path
+import subprocess
+import sys
 import streamlit as st
 import pandas as pd
 import sqlite3
 import plotly.express as px
+
 
 # --------------------------------------------------
 # PAGE CONFIGURATION
@@ -16,7 +19,53 @@ st.set_page_config(
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 DB_PATH = PROJECT_DIR / "data" / "zippto_night_owl.db"
+def ensure_database():
+    required_tables = {
+        "orders_with_margin",
+        "experiment_assignment"
+    }
 
+    if DB_PATH.exists():
+        with sqlite3.connect(DB_PATH) as conn:
+            existing_tables = {
+                row[0]
+                for row in conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                ).fetchall()
+            }
+
+        if required_tables.issubset(existing_tables):
+            return
+
+    st.info("Preparing dashboard data. First deployment may take a few minutes.")
+
+    scripts = [
+        "06_clean_orders.py",
+        "09_final_deduplication.py",
+        "11_resolve_cross_source_duplicates.py",
+        "17_build_contribution_margin.py",
+        "21_create_sql_database.py"
+    ]
+
+    for script in scripts:
+        script_path = PROJECT_DIR / "notebooks" / script
+
+        result = subprocess.run(
+            [sys.executable, str(script_path)],
+            cwd=PROJECT_DIR,
+            capture_output=True,
+            text=True
+        )
+
+        if result.returncode != 0:
+            st.error(f"Database preparation failed at {script}")
+            st.code(result.stderr)
+            st.stop()
+
+    st.success("Dashboard database created successfully!")
+
+
+ensure_database()
 st.title("🌙 Zippto Night Owl")
 st.subheader("Business Performance & Night Operations Dashboard")
 
